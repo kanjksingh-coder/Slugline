@@ -1,6 +1,9 @@
 // Synthetic fixtures — clearly labeled as synthetic. Used for repeatable demos.
 // Each fixture is a pasted announcement with a source label, plus the EXPECTED extracted result
 // so the demo can seed without calling the LLM.
+import { base44 } from "@/api/base44Client";
+import { resolveLocationFromCandidate } from "./venues";
+
 export const FIXTURES = [
   {
     source_label: "#robotics-club (synthetic)",
