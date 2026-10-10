@@ -3,6 +3,7 @@ import { useSearchParams } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import FilterBar from "@/components/FilterBar";
 import FeedCard from "@/components/FeedCard";
+import InstagramConnect from "@/components/InstagramConnect";
 import { loadOpportunitiesWithRelations, loadUserActions, toggleSaved, getNextActionDate, getDeadline } from "@/lib/data";
 import { sortOpportunities } from "@/lib/scoring";
 import { Sparkles, Loader2 } from "lucide-react";
@@ -132,6 +133,8 @@ export default function Home() {
         <h1 className="text-2xl font-semibold text-slate-900">Dashboard</h1>
         <p className="text-sm text-slate-500 mt-1">Opportunities ranked by your interests, followed hosts, and upcoming deadlines.</p>
       </div>
+
+      <InstagramConnect />
 
       <FilterBar filters={filters} onChange={updateFilters} hosts={hosts} interests={profile?.interests || []} />
 
