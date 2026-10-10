@@ -1,0 +1,83 @@
+{
+  "name": "TimeEntry",
+  "type": "object",
+  "properties": {
+    "opportunity_id": {
+      "type": "string"
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "event_session",
+        "registration_opens",
+        "registration_deadline",
+        "application_deadline"
+      ]
+    },
+    "starts_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "ends_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "local_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "local_time": {
+      "type": "string"
+    },
+    "end_local_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "end_local_time": {
+      "type": "string"
+    },
+    "timezone": {
+      "type": "string"
+    },
+    "precision": {
+      "type": "string",
+      "enum": [
+        "exact",
+        "date_only",
+        "unknown"
+      ],
+      "default": "unknown"
+    },
+    "raw_text": {
+      "type": "string"
+    },
+    "resolution_status": {
+      "type": "string",
+      "enum": [
+        "explicit",
+        "inferred",
+        "confirmed",
+        "unresolved"
+      ],
+      "default": "explicit"
+    }
+  },
+  "required": [
+    "opportunity_id",
+    "kind"
+  ],
+  "rls": {
+    "read": {
+      "created_by_id": "{{user.id}}"
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "created_by_id": "{{user.id}}"
+    },
+    "delete": {
+      "created_by_id": "{{user.id}}"
+    }
+  }
+}

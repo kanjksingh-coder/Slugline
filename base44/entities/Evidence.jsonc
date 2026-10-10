@@ -1,0 +1,37 @@
+{
+  "name": "Evidence",
+  "type": "object",
+  "properties": {
+    "opportunity_id": {
+      "type": "string"
+    },
+    "field_path": {
+      "type": "string"
+    },
+    "quote": {
+      "type": "string"
+    },
+    "source_message_id": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "opportunity_id",
+    "field_path",
+    "quote"
+  ],
+  "rls": {
+    "read": {
+      "created_by_id": "{{user.id}}"
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "created_by_id": "{{user.id}}"
+    },
+    "delete": {
+      "created_by_id": "{{user.id}}"
+    }
+  }
+}

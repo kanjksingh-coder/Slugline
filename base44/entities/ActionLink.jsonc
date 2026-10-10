@@ -1,0 +1,47 @@
+{
+  "name": "ActionLink",
+  "type": "object",
+  "properties": {
+    "opportunity_id": {
+      "type": "string"
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "view_original",
+        "register",
+        "apply",
+        "join_online",
+        "info"
+      ]
+    },
+    "label": {
+      "type": "string"
+    },
+    "url": {
+      "type": "string"
+    },
+    "related_time_entry_id": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "opportunity_id",
+    "kind",
+    "url"
+  ],
+  "rls": {
+    "read": {
+      "created_by_id": "{{user.id}}"
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "created_by_id": "{{user.id}}"
+    },
+    "delete": {
+      "created_by_id": "{{user.id}}"
+    }
+  }
+}

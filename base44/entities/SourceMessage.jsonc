@@ -1,0 +1,40 @@
+{
+  "name": "SourceMessage",
+  "type": "object",
+  "properties": {
+    "source_label": {
+      "type": "string"
+    },
+    "text": {
+      "type": "string"
+    },
+    "source_url": {
+      "type": "string"
+    },
+    "published_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "source_timezone": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "source_label",
+    "text"
+  ],
+  "rls": {
+    "read": {
+      "created_by_id": "{{user.id}}"
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "created_by_id": "{{user.id}}"
+    },
+    "delete": {
+      "created_by_id": "{{user.id}}"
+    }
+  }
+}

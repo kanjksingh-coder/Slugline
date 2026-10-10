@@ -1,0 +1,39 @@
+{
+  "name": "Profile",
+  "type": "object",
+  "properties": {
+    "campus_id": {
+      "type": "string",
+      "default": "ucsc"
+    },
+    "campus_name": {
+      "type": "string",
+      "default": "UC Santa Cruz"
+    },
+    "timezone": {
+      "type": "string",
+      "default": "America/Los_Angeles"
+    },
+    "interests": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": []
+    }
+  },
+  "rls": {
+    "read": {
+      "created_by_id": "{{user.id}}"
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "created_by_id": "{{user.id}}"
+    },
+    "delete": {
+      "created_by_id": "{{user.id}}"
+    }
+  }
+}

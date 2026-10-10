@@ -1,0 +1,66 @@
+{
+  "name": "Location",
+  "type": "object",
+  "properties": {
+    "opportunity_id": {
+      "type": "string"
+    },
+    "mode": {
+      "type": "string",
+      "enum": [
+        "physical",
+        "online",
+        "hybrid",
+        "unknown"
+      ],
+      "default": "unknown"
+    },
+    "venue_name": {
+      "type": "string"
+    },
+    "room": {
+      "type": "string"
+    },
+    "address": {
+      "type": "string"
+    },
+    "latitude": {
+      "type": "number"
+    },
+    "longitude": {
+      "type": "number"
+    },
+    "online_url": {
+      "type": "string"
+    },
+    "geocode_status": {
+      "type": "string",
+      "enum": [
+        "verified",
+        "approximate",
+        "unresolved"
+      ],
+      "default": "unresolved"
+    },
+    "provenance": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "opportunity_id"
+  ],
+  "rls": {
+    "read": {
+      "created_by_id": "{{user.id}}"
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "created_by_id": "{{user.id}}"
+    },
+    "delete": {
+      "created_by_id": "{{user.id}}"
+    }
+  }
+}
