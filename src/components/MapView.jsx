@@ -56,6 +56,22 @@ function ResizeMap() {
   return null;
 }
 
+// Auto-fit the map to show all markers. Falls back to the default center
+// when there are no markers or a single marker (keep default zoom).
+function FitBounds({ positions }) {
+  const map = useMap();
+  React.useEffect(() => {
+    if (positions.length === 0) return;
+    if (positions.length === 1) {
+      map.setView(positions[0], 15, { animate: true });
+      return;
+    }
+    const bounds = L.latLngBounds(positions);
+    map.fitBounds(bounds, { padding: [40, 40], maxZoom: 16 });
+  }, [map, positions]);
+  return null;
+}
+
 export default function MapView({ opportunities, classes = [], selectedId, onSelect }) {
   const [tilesFailed, setTilesFailed] = useState(false);
   const [flyTo, setFlyTo] = useState(null);
@@ -100,6 +116,12 @@ export default function MapView({ opportunities, classes = [], selectedId, onSel
     if (selected) setFlyTo([selected.location.latitude, selected.location.longitude]);
   }, [selectedId]);
 
+  // All marker positions, for auto-fitting the map
+  const allPositions = useMemo(() => [
+    ...mapped.map((o) => [o.location.latitude, o.location.longitude]),
+    ...mappedClasses.map((c) => [c._lat, c._lng]),
+  ], [mapped, mappedClasses]);
+
   if (tilesFailed) {
     return (
       <div className="space-y-4">
@@ -118,6 +140,7 @@ export default function MapView({ opportunities, classes = [], selectedId, onSel
           <MapContainer center={DEFAULT_CENTER} zoom={15} className="w-full h-full" scrollWheelZoom={false}>
             <Recenter center={flyTo} />
             <ResizeMap />
+            <FitBounds positions={allPositions} />
             <TileLayer
               url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}"
               attribution='&copy; Esri, Maxar, Earthstar Geographics'
