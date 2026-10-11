@@ -23,6 +23,18 @@ function Recenter({ center }) {
   return null;
 }
 
+// Leaflet sometimes initializes before the container has its final size (e.g.
+// when mounted after a loading state clears), leaving gray tiles. Invalidating
+// after a tick forces a relayout so tiles render correctly.
+function ResizeMap() {
+  const map = useMap();
+  React.useEffect(() => {
+    const t = setTimeout(() => map.invalidateSize(), 200);
+    return () => clearTimeout(t);
+  }, [map]);
+  return null;
+}
+
 export default function MapView({ opportunities, selectedId, onSelect }) {
   const [tilesFailed, setTilesFailed] = useState(false);
   const [flyTo, setFlyTo] = useState(null);
@@ -58,6 +70,7 @@ export default function MapView({ opportunities, selectedId, onSelect }) {
         <div className="lg:col-span-2 rounded-xl overflow-hidden border border-slate-200 h-[400px] sm:h-[500px]">
           <MapContainer center={DEFAULT_CENTER} zoom={15} className="w-full h-full" scrollWheelZoom={false}>
             <Recenter center={flyTo} />
+            <ResizeMap />
             <TileLayer
               url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
               attribution='&copy; OpenStreetMap contributors'

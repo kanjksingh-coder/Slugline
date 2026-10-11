@@ -24,6 +24,9 @@ export const CAMPUS_VENUES = {
       { alias: "DARC", venue_name: "Digital Arts Research Center", latitude: 36.9947, longitude: -122.0608 },
       { alias: "Physical Sciences", venue_name: "Physical Sciences Building", latitude: 36.9982, longitude: -122.0626 },
       { alias: "Thimann Lecture", venue_name: "Thimann Lecture Hall", latitude: 36.9979, longitude: -122.0626 },
+      { alias: "UC Santa Cruz Silicon Valley Campus", venue_name: "UC Santa Cruz Silicon Valley Campus", latitude: 37.4019, longitude: -121.976 },
+      { alias: "Silicon Valley Campus", venue_name: "UC Santa Cruz Silicon Valley Campus", latitude: 37.4019, longitude: -121.976 },
+      { alias: "Golden Gate Park", venue_name: "Golden Gate Park", latitude: 37.7694, longitude: -122.4862 },
     ],
   },
 };
@@ -32,27 +35,35 @@ export function lookupCampusVenue(alias, campusId = "ucsc") {
   const campus = CAMPUS_VENUES[campusId];
   if (!campus) return null;
   const norm = (alias || "").trim().toLowerCase();
-  const match = campus.venues.find((v) => {
-    if (v.alias.toLowerCase() === norm) return true;
-    if (v.venue_name && v.venue_name.toLowerCase() === norm) return true;
-    return false;
-  });
-  return match || null;
+  if (!norm) return null;
+  // exact match first
+  const exact = campus.venues.find((v) =>
+    v.alias.toLowerCase() === norm || (v.venue_name && v.venue_name.toLowerCase() === norm)
+  );
+  if (exact) return { ...exact, _exact: true };
+  // fuzzy: substring match, prefer the longest alias (most specific building)
+  let best = null;
+  for (const v of campus.venues) {
+    const a = v.alias.toLowerCase();
+    const vn = (v.venue_name || "").toLowerCase();
+    if ((vn && (norm.includes(a) || norm.includes(vn))) || a.includes(norm)) {
+      if (!best || a.length > best.alias.length) best = v;
+    }
+  }
+  return best ? { ...best, _exact: false } : null;
 }
 
 export function resolveLocationFromCandidate(location, campusId) {
   if (!location) return null;
   const mode = location.mode || "unknown";
   const venueName = location.venue_name || "";
-  let lat = null;
-  let lng = null;
-  let geocodeStatus = "unresolved";
+  let lat = null, lng = null, geocodeStatus = "unresolved";
   if (mode === "physical" || mode === "hybrid") {
     const hit = lookupCampusVenue(venueName, campusId);
     if (hit) {
       lat = hit.latitude;
       lng = hit.longitude;
-      geocodeStatus = "verified";
+      geocodeStatus = hit._exact ? "verified" : "approximate";
     }
   }
   return {

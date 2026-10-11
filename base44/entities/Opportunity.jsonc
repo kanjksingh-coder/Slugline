@@ -78,6 +78,12 @@
     },
     "source_mailbox": {
       "type": "string"
+    },
+    "slack_channel_id": {
+      "type": "string"
+    },
+    "slack_message_ts": {
+      "type": "string"
     }
   },
   "required": [

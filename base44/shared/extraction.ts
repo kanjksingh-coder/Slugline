@@ -166,7 +166,7 @@ export async function runLLMExtraction(base44, text, sourceLabel, publishedAt, s
 // (user-scoped entity writes enforce created_by_id). hostByName is a shared,
 // mutable dedup map so hosts aren't re-created across candidates.
 export async function persistCandidate(base44, candidate, opts, hostByName) {
-  const { sourceLabel, sourceUrl, publishedAt, sourceTimezone, campusId, sourceMessageId, gmailMessageId, mailbox } = opts;
+  const { sourceLabel, sourceUrl, publishedAt, sourceTimezone, campusId, sourceMessageId, gmailMessageId, mailbox, slackChannelId, slackMessageTs } = opts;
   const validation = validateCandidate(candidate);
   const reviewStatus = validation.needsReview ? "needs_review" : "ready";
 
@@ -195,6 +195,8 @@ export async function persistCandidate(base44, candidate, opts, hostByName) {
     uncertainty_reasons: candidate.uncertainty_reasons || [],
     gmail_message_id: gmailMessageId || null,
     source_mailbox: mailbox || null,
+    slack_channel_id: slackChannelId || null,
+    slack_message_ts: slackMessageTs || null,
   });
 
   if (candidate.time_entries) {

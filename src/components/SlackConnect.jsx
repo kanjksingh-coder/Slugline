@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { SLACK_CONNECTOR_ID } from "@/lib/slackConnector";
+import SlackScan from "./SlackScan";
 import { Slack, Loader2, RefreshCw, LogIn, CheckCircle2, XCircle } from "lucide-react";
 
 export default function SlackConnect() {
@@ -148,6 +149,8 @@ export default function SlackConnect() {
           )}
         </div>
       )}
+
+      {connected && <SlackScan />}
     </div>
   );
 }

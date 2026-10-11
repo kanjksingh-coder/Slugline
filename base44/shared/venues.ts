@@ -1,5 +1,5 @@
 // Campus venue registry — manually verified coordinates for known buildings.
-// Server-side mirror of src/lib/venues.js used by the Gmail scan backend.
+// Server-side mirror of src/lib/venues.js used by the Gmail/Slack scans.
 // The LLM never invents coordinates; only verified venue matches get lat/lng.
 
 export const CAMPUS_VENUES = {
@@ -26,6 +26,9 @@ export const CAMPUS_VENUES = {
       { alias: "DARC", venue_name: "Digital Arts Research Center", latitude: 36.9947, longitude: -122.0608 },
       { alias: "Physical Sciences", venue_name: "Physical Sciences Building", latitude: 36.9982, longitude: -122.0626 },
       { alias: "Thimann Lecture", venue_name: "Thimann Lecture Hall", latitude: 36.9979, longitude: -122.0626 },
+      { alias: "UC Santa Cruz Silicon Valley Campus", venue_name: "UC Santa Cruz Silicon Valley Campus", latitude: 37.4019, longitude: -121.976 },
+      { alias: "Silicon Valley Campus", venue_name: "UC Santa Cruz Silicon Valley Campus", latitude: 37.4019, longitude: -121.976 },
+      { alias: "Golden Gate Park", venue_name: "Golden Gate Park", latitude: 37.7694, longitude: -122.4862 },
     ],
   },
 };
@@ -34,9 +37,20 @@ export function lookupCampusVenue(alias, campusId = "ucsc") {
   const campus = CAMPUS_VENUES[campusId];
   if (!campus) return null;
   const norm = (alias || "").trim().toLowerCase();
-  return campus.venues.find((v) =>
+  if (!norm) return null;
+  const exact = campus.venues.find((v) =>
     v.alias.toLowerCase() === norm || (v.venue_name && v.venue_name.toLowerCase() === norm)
-  ) || null;
+  );
+  if (exact) return { ...exact, _exact: true };
+  let best = null;
+  for (const v of campus.venues) {
+    const a = v.alias.toLowerCase();
+    const vn = (v.venue_name || "").toLowerCase();
+    if ((vn && (norm.includes(a) || norm.includes(vn))) || a.includes(norm)) {
+      if (!best || a.length > best.alias.length) best = v;
+    }
+  }
+  return best ? { ...best, _exact: false } : null;
 }
 
 export function resolveLocationFromCandidate(location, campusId) {
@@ -46,7 +60,11 @@ export function resolveLocationFromCandidate(location, campusId) {
   let lat = null, lng = null, geocodeStatus = "unresolved";
   if (mode === "physical" || mode === "hybrid") {
     const hit = lookupCampusVenue(venueName, campusId);
-    if (hit) { lat = hit.latitude; lng = hit.longitude; geocodeStatus = "verified"; }
+    if (hit) {
+      lat = hit.latitude;
+      lng = hit.longitude;
+      geocodeStatus = hit._exact ? "verified" : "approximate";
+    }
   }
   return {
     mode,
