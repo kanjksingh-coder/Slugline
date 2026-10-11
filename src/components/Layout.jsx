@@ -28,7 +28,7 @@ export default function Layout() {
               <Signal className="w-4 h-4 text-white" />
             </div>
             <div>
-              <p className="font-semibold text-slate-900 leading-tight">Campus Signal</p>
+              <p className="font-semibold text-slate-900 leading-tight">SlugLine</p>
               <p className="text-xs text-slate-400">Opportunity dashboard</p>
             </div>
           </div>
@@ -67,7 +67,7 @@ export default function Layout() {
             <div className="w-7 h-7 rounded-lg bg-slate-900 flex items-center justify-center">
               <Signal className="w-3.5 h-3.5 text-white" />
             </div>
-            <span className="font-semibold text-slate-900">Campus Signal</span>
+            <span className="font-semibold text-slate-900">SlugLine</span>
           </div>
           <button onClick={() => setMobileOpen(!mobileOpen)} className="p-1.5 rounded-lg hover:bg-slate-100">
             <Plus className={cn("w-5 h-5 transition-transform", mobileOpen && "rotate-45")} />

@@ -44,7 +44,7 @@ export function buildIcs(entry, opportunity) {
   let lines = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//Campus Signal//EN",
+    "PRODID:-//SlugLine//EN",
     "BEGIN:VEVENT",
     `UID:${uid}`,
     `DTSTAMP:${dtstamp}`,
