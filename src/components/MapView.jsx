@@ -78,17 +78,13 @@ export default function MapView({ opportunities, selectedId, onSelect }) {
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <div className="lg:col-span-2 rounded-xl overflow-hidden border border-slate-200 h-[400px] sm:h-[500px]">
+        <div className={cn("lg:col-span-2 rounded-xl overflow-hidden border border-slate-200 h-[400px] sm:h-[500px]", isDark && "dark-map")}>
           <MapContainer center={DEFAULT_CENTER} zoom={15} className="w-full h-full" scrollWheelZoom={false}>
             <Recenter center={flyTo} />
             <ResizeMap />
             <TileLayer
-              key={isDark ? "dark" : "light"}
-              url={isDark
-                ? "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
-                : "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
-              }
-              attribution='&copy; OpenStreetMap contributors &copy; CARTO'
+              url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}"
+              attribution='&copy; Esri, Maxar, Earthstar Geographics'
               eventHandlers={{ error: () => setTilesFailed(true) }}
             />
             {mapped.map((o) => (

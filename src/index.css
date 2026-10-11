@@ -44,6 +44,7 @@
   }
 
   .dark {
+    color-scheme: dark;
     --background: 0 0% 3.9%;
     --foreground: 0 0% 98%;
     --card: 0 0% 3.9%;
@@ -88,5 +89,107 @@
 
   body {
     @apply bg-background text-foreground font-body;
+  }
+}
+
+/* Dark mode overrides for hardcoded slate/colored utilities.
+   Uses :where() for zero specificity so explicit Tailwind dark: variants
+   always win. Placed after @tailwind utilities so for equal specificity,
+   these rules come later and override the light-mode base utilities. */
+@layer utilities {
+  /* Surfaces */
+  .dark :where(.bg-white) { background-color: hsl(0 0% 11%); }
+  .dark :where(.bg-slate-50) { background-color: hsl(0 0% 9%); }
+  .dark :where(.bg-slate-100) { background-color: hsl(0 0% 16%); }
+  .dark :where(.bg-slate-200) { background-color: hsl(0 0% 22%); }
+  .dark :where(.bg-slate-300) { background-color: hsl(0 0% 30%); }
+
+  /* Primary buttons / active states — invert to light */
+  .dark :where(.bg-slate-900) { background-color: hsl(0 0% 90%); }
+  .dark :where(.text-white) { color: hsl(0 0% 10%); }
+  .dark :where(.hover\:bg-slate-800):hover { background-color: hsl(0 0% 80%); }
+  .dark :where(.hover\:bg-slate-200):hover { background-color: hsl(0 0% 28%); }
+
+  /* Text */
+  .dark :where(.text-slate-900) { color: hsl(0 0% 95%); }
+  .dark :where(.text-slate-700) { color: hsl(0 0% 80%); }
+  .dark :where(.text-slate-600) { color: hsl(0 0% 65%); }
+  .dark :where(.text-slate-500) { color: hsl(0 0% 58%); }
+  .dark :where(.text-slate-400) { color: hsl(0 0% 50%); }
+  .dark :where(.text-slate-300) { color: hsl(0 0% 40%); }
+
+  /* Borders */
+  .dark :where(.border-slate-200) { border-color: hsl(0 0% 20%); }
+  .dark :where(.border-slate-300) { border-color: hsl(0 0% 25%); }
+  .dark :where(.border-slate-100) { border-color: hsl(0 0% 16%); }
+
+  /* Hovers */
+  .dark :where(.hover\:bg-slate-100):hover { background-color: hsl(0 0% 16%); }
+  .dark :where(.hover\:bg-slate-50):hover { background-color: hsl(0 0% 12%); }
+  .dark :where(.hover\:text-slate-700):hover { color: hsl(0 0% 80%); }
+  .dark :where(.hover\:text-slate-600):hover { color: hsl(0 0% 65%); }
+  .dark :where(.hover\:text-red-600):hover { color: hsl(0 70% 65%); }
+  .dark :where(.hover\:bg-red-50):hover { background-color: hsl(0 30% 14%); }
+
+  /* Colored badge backgrounds — darken */
+  .dark :where(.bg-blue-50) { background-color: hsl(220 35% 18%); }
+  .dark :where(.bg-purple-50) { background-color: hsl(270 30% 18%); }
+  .dark :where(.bg-amber-50) { background-color: hsl(40 35% 18%); }
+  .dark :where(.bg-red-50) { background-color: hsl(0 30% 18%); }
+  .dark :where(.bg-emerald-50) { background-color: hsl(150 30% 18%); }
+  .dark :where(.bg-sky-50) { background-color: hsl(200 35% 18%); }
+  .dark :where(.bg-indigo-50) { background-color: hsl(240 30% 18%); }
+  .dark :where(.bg-orange-50) { background-color: hsl(30 35% 18%); }
+  .dark :where(.bg-rose-50) { background-color: hsl(350 30% 18%); }
+
+  /* Colored badge text — lighten */
+  .dark :where(.text-blue-700) { color: hsl(210 60% 75%); }
+  .dark :where(.text-purple-700) { color: hsl(270 50% 78%); }
+  .dark :where(.text-amber-700) { color: hsl(40 60% 72%); }
+  .dark :where(.text-red-700) { color: hsl(0 60% 75%); }
+  .dark :where(.text-emerald-700) { color: hsl(150 50% 75%); }
+  .dark :where(.text-sky-700) { color: hsl(200 60% 75%); }
+  .dark :where(.text-indigo-700) { color: hsl(240 50% 78%); }
+  .dark :where(.text-orange-700) { color: hsl(30 60% 72%); }
+  .dark :where(.text-rose-700) { color: hsl(350 60% 75%); }
+  .dark :where(.text-amber-800) { color: hsl(40 50% 78%); }
+  .dark :where(.text-emerald-800) { color: hsl(150 45% 78%); }
+
+  /* Status text */
+  .dark :where(.text-rose-600) { color: hsl(350 65% 70%); }
+  .dark :where(.text-emerald-600) { color: hsl(150 50% 70%); }
+  .dark :where(.text-amber-600) { color: hsl(40 55% 68%); }
+  .dark :where(.text-orange-600) { color: hsl(30 60% 68%); }
+  .dark :where(.text-blue-600) { color: hsl(210 60% 72%); }
+
+  /* Colored borders */
+  .dark :where(.border-blue-200) { border-color: hsl(220 30% 28%); }
+  .dark :where(.border-purple-200) { border-color: hsl(270 25% 28%); }
+  .dark :where(.border-amber-200) { border-color: hsl(40 30% 28%); }
+  .dark :where(.border-red-200) { border-color: hsl(0 25% 28%); }
+  .dark :where(.border-emerald-200) { border-color: hsl(150 25% 28%); }
+  .dark :where(.border-sky-200) { border-color: hsl(200 30% 28%); }
+  .dark :where(.border-indigo-200) { border-color: hsl(240 25% 28%); }
+  .dark :where(.border-orange-200) { border-color: hsl(30 30% 28%); }
+  .dark :where(.border-rose-200) { border-color: hsl(350 25% 28%); }
+
+  /* Opacity-tinted backgrounds */
+  .dark :where(.bg-slate-50\/30) { background-color: hsl(0 0% 12%); }
+  .dark :where(.bg-rose-50\/30) { background-color: hsl(350 25% 14%); }
+  .dark :where(.bg-amber-50\/50) { background-color: hsl(40 25% 14%); }
+  .dark :where(.bg-blue-50\/30) { background-color: hsl(220 25% 14%); }
+  .dark :where(.bg-orange-50\/30) { background-color: hsl(30 25% 14%); }
+
+  /* Form elements */
+  .dark input, .dark select, .dark textarea { color: hsl(0 0% 95%); }
+  .dark select option { background-color: hsl(0 0% 11%); color: hsl(0 0% 95%); }
+  .dark input::placeholder { color: hsl(0 0% 45%); }
+
+  /* Dark map tiles via CSS filter on ESRI street tiles */
+  .dark-map .leaflet-tile-pane {
+    filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.9) saturate(0.7);
+  }
+  .dark-map .leaflet-container {
+    background-color: hsl(0 0% 12%);
   }
 }
