@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { Loader2, FileText, Trash2 } from "lucide-react";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import InstagramConnect from "@/components/InstagramConnect";
 import GmailConnect from "@/components/GmailConnect";
 import SlackConnect from "@/components/SlackConnect";
@@ -56,41 +57,55 @@ export default function Sources() {
         <p className="text-sm text-slate-500 mt-1">Connect accounts and review imported source messages.</p>
       </div>
 
-      {/* Connection boxes */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <InstagramConnect />
-        <GmailConnect />
-        <SlackConnect />
-      </div>
+      <Tabs defaultValue="connections" className="w-full">
+        <TabsList>
+          <TabsTrigger value="connections">Connections</TabsTrigger>
+          <TabsTrigger value="imports">
+            Imports
+            {messages && messages.length > 0 && (
+              <span className="ml-1.5 text-xs text-slate-400">({messages.length})</span>
+            )}
+          </TabsTrigger>
+        </TabsList>
 
-      {/* Source messages */}
-      <div className="bg-white rounded-xl border border-slate-200 p-5">
-        <h2 className="text-sm font-semibold text-slate-900 mb-3">Imported messages ({messages?.length || 0})</h2>
-        {loading ? (
-          <div className="flex justify-center py-8"><Loader2 className="w-5 h-5 text-slate-400 animate-spin" /></div>
-        ) : !messages || messages.length === 0 ? (
-          <p className="text-sm text-slate-400 py-6 text-center">No messages imported yet.</p>
-        ) : (
-          <div className="space-y-2">
-            {messages.map((m) => (
-              <div key={m.id} className="flex items-start justify-between gap-3 p-3 rounded-lg border border-slate-200">
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2 mb-1">
-                    <FileText className="w-3.5 h-3.5 text-slate-400" />
-                    <span className="text-sm font-medium text-slate-900">{m.source_label}</span>
-                    {m.source_label?.includes("synthetic") && <span className="text-xs px-1.5 py-0.5 rounded bg-slate-100 text-slate-500">synthetic</span>}
-                  </div>
-                  <p className="text-xs text-slate-400 truncate">{m.text.slice(0, 120)}{m.text.length > 120 ? "..." : ""}</p>
-                  <p className="text-xs text-slate-400 mt-1">Imported {new Date(m.created_date).toLocaleString()}</p>
-                </div>
-                <button onClick={() => handleDelete(m)} className="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 shrink-0">
-                  <Trash2 className="w-4 h-4" />
-                </button>
-              </div>
-            ))}
+        <TabsContent value="connections" className="space-y-4 mt-4">
+          <div className="grid grid-cols-1 gap-4">
+            <InstagramConnect />
+            <GmailConnect />
+            <SlackConnect />
           </div>
-        )}
-      </div>
+        </TabsContent>
+
+        <TabsContent value="imports" className="mt-4">
+          <div className="bg-white rounded-xl border border-slate-200 p-5">
+            <h2 className="text-sm font-semibold text-slate-900 mb-3">Imported messages ({messages?.length || 0})</h2>
+            {loading ? (
+              <div className="flex justify-center py-8"><Loader2 className="w-5 h-5 text-slate-400 animate-spin" /></div>
+            ) : !messages || messages.length === 0 ? (
+              <p className="text-sm text-slate-400 py-6 text-center">No messages imported yet.</p>
+            ) : (
+              <div className="space-y-2">
+                {messages.map((m) => (
+                  <div key={m.id} className="flex items-start justify-between gap-3 p-3 rounded-lg border border-slate-200">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-2 mb-1">
+                        <FileText className="w-3.5 h-3.5 text-slate-400" />
+                        <span className="text-sm font-medium text-slate-900">{m.source_label}</span>
+                        {m.source_label?.includes("synthetic") && <span className="text-xs px-1.5 py-0.5 rounded bg-slate-100 text-slate-500">synthetic</span>}
+                      </div>
+                      <p className="text-xs text-slate-400 truncate">{m.text.slice(0, 120)}{m.text.length > 120 ? "..." : ""}</p>
+                      <p className="text-xs text-slate-400 mt-1">Imported {new Date(m.created_date).toLocaleString()}</p>
+                    </div>
+                    <button onClick={() => handleDelete(m)} className="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 shrink-0">
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }
