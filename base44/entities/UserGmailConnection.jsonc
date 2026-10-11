@@ -1,0 +1,71 @@
+{
+  "name": "UserGmailConnection",
+  "type": "object",
+  "properties": {
+    "owner_user_id": {
+      "type": "string"
+    },
+    "provider": {
+      "type": "string",
+      "default": "gmail"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "disconnected",
+        "connected",
+        "reconnect_required",
+        "permission_missing",
+        "temporarily_unavailable"
+      ],
+      "default": "disconnected"
+    },
+    "connected_email": {
+      "type": "string"
+    },
+    "granted_scopes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": []
+    },
+    "connected_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "last_verified_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "disconnected_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "connection_generation": {
+      "type": "number",
+      "default": 1
+    },
+    "last_error_code": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "owner_user_id",
+    "provider"
+  ],
+  "rls": {
+    "read": {
+      "created_by_id": "{{user.id}}"
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "created_by_id": "{{user.id}}"
+    },
+    "delete": {
+      "created_by_id": "{{user.id}}"
+    }
+  }
+}

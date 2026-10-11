@@ -21,6 +21,7 @@ import Login from '@/pages/Login';
 import Register from '@/pages/Register';
 import ForgotPassword from '@/pages/ForgotPassword';
 import ResetPassword from '@/pages/ResetPassword';
+import ConnectedAccounts from '@/pages/ConnectedAccounts';
 // Add page imports here
 
 const AuthenticatedApp = () => {
@@ -63,6 +64,7 @@ const AuthenticatedApp = () => {
           <Route path="/saved" element={<Saved />} />
           <Route path="/sources" element={<Sources />} />
           <Route path="/profile" element={<Profile />} />
+          <Route path="/accounts" element={<ConnectedAccounts />} />
           <Route path="/opportunities/:id" element={<OpportunityDetail />} />
         </Route>
       </Route>
