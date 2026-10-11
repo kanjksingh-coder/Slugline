@@ -44,13 +44,17 @@ export async function callAnthropic(opts: AnthropicCallOptions): Promise<Anthrop
     system: opts.system,
     messages: opts.messages,
   };
+  const headers: Record<string, string> = {
+    "x-api-key": apiKey,
+    "anthropic-version": "2023-06-01",
+    "content-type": "application/json",
+  };
+  // Workspace-scoped keys require the workspace ID header.
+  const workspaceId = secrets.get("ANTHROPIC_WORKSPACE_ID");
+  if (workspaceId) headers["anthropic-workspace-id"] = workspaceId;
   const res = await fetch(ANTHROPIC_API_URL, {
     method: "POST",
-    headers: {
-      "x-api-key": apiKey,
-      "anthropic-version": "2023-06-01",
-      "content-type": "application/json",
-    },
+    headers,
     body: JSON.stringify(body),
     signal: AbortSignal.timeout(60000),
   });
