@@ -8,13 +8,23 @@ import L from "leaflet";
 
 const DAY_LABELS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
-const classIcon = L.divIcon({
-  className: "",
-  html: '<div style="background:#10b981;width:26px;height:26px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center"><span style="transform:rotate(45deg);color:#fff;font-size:13px;font-weight:700">C</span></div>',
-  iconSize: [26, 26],
-  iconAnchor: [13, 26],
-  popupAnchor: [0, -24],
-});
+function makeIcon(color, label) {
+  return L.divIcon({
+    className: "",
+    html: `<div style="background:${color};width:26px;height:26px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center"><span style="transform:rotate(45deg);color:#fff;font-size:13px;font-weight:700">${label}</span></div>`,
+    iconSize: [26, 26],
+    iconAnchor: [13, 26],
+    popupAnchor: [0, -24],
+  });
+}
+
+const KIND_ICONS = {
+  event: makeIcon("#3b82f6", "E"),
+  application: makeIcon("#a855f7", "A"),
+  signup: makeIcon("#f59e0b", "S"),
+  announcement: makeIcon("#64748b", "N"),
+};
+const classIcon = makeIcon("#10b981", "C");
 
 // Fix default marker icons in Vite
 delete L.Icon.Default.prototype._getIconUrl;
@@ -104,7 +114,7 @@ export default function MapView({ opportunities, classes = [], selectedId, onSel
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <div className={cn("lg:col-span-2 rounded-xl overflow-hidden border border-slate-200 h-[400px] sm:h-[500px]", isDark && "dark-map")}>
+        <div className={cn("lg:col-span-2 rounded-xl overflow-hidden border border-slate-200 h-[400px] sm:h-[500px] relative", isDark && "dark-map")}>
           <MapContainer center={DEFAULT_CENTER} zoom={15} className="w-full h-full" scrollWheelZoom={false}>
             <Recenter center={flyTo} />
             <ResizeMap />
@@ -117,6 +127,7 @@ export default function MapView({ opportunities, classes = [], selectedId, onSel
               <Marker
                 key={o.id}
                 position={[o.location.latitude, o.location.longitude]}
+                icon={KIND_ICONS[o.kind] || KIND_ICONS.announcement}
                 eventHandlers={{ click: () => onSelect(o.id) }}
               >
                 <Popup>
@@ -144,6 +155,13 @@ export default function MapView({ opportunities, classes = [], selectedId, onSel
               </Marker>
             ))}
           </MapContainer>
+          <div className="absolute bottom-3 left-3 z-[1000] bg-white/95 dark:bg-slate-900/95 backdrop-blur-sm rounded-lg border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs space-y-1 shadow-md pointer-events-none">
+            <div className="flex items-center gap-1.5"><span className="w-3 h-3 rounded-full bg-blue-500" /> Event</div>
+            <div className="flex items-center gap-1.5"><span className="w-3 h-3 rounded-full bg-purple-500" /> Application</div>
+            <div className="flex items-center gap-1.5"><span className="w-3 h-3 rounded-full bg-amber-500" /> Sign-up</div>
+            <div className="flex items-center gap-1.5"><span className="w-3 h-3 rounded-full bg-slate-500" /> Announcement</div>
+            <div className="flex items-center gap-1.5"><span className="w-3 h-3 rounded-full bg-emerald-500" /> Class</div>
+          </div>
         </div>
         <div className="space-y-3">
           <VenueList mapped={mapped} unmapped={unmapped} onSelect={onSelect} selectedId={selectedId} mappedClasses={mappedClasses} unmappedClasses={unmappedClasses} />
