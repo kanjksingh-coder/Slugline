@@ -3,6 +3,7 @@ import { base44 } from "@/api/base44Client";
 import { GMAIL_CONNECTOR_ID } from "@/lib/gmailConnector";
 import { Mail, Loader2, RefreshCw, LogIn, CheckCircle2, XCircle, AlertTriangle, ShieldCheck, ExternalLink } from "lucide-react";
 import { cn } from "@/lib/utils";
+import GmailScan from "./GmailScan";
 
 export default function GmailConnect() {
   const [authed, setAuthed] = useState(false);
@@ -173,7 +174,7 @@ export default function GmailConnect() {
             <p className="text-sm font-medium text-slate-900">{email}</p>
           </div>
           {lastVerified && <p className="text-xs text-slate-400">Last checked {new Date(lastVerified).toLocaleString()}</p>}
-          <p className="text-xs text-slate-400">Email scanning will be available in the next update.</p>
+          <GmailScan />
           <button onClick={handleDisconnect} disabled={!!busy} className="text-sm text-slate-500 hover:text-slate-700 disabled:opacity-50">
             {busy === "disconnecting" ? "Disconnecting…" : "Disconnect"}
           </button>

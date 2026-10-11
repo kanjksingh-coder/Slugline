@@ -72,6 +72,12 @@
         "type": "string"
       },
       "default": []
+    },
+    "gmail_message_id": {
+      "type": "string"
+    },
+    "source_mailbox": {
+      "type": "string"
     }
   },
   "required": [
