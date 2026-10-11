@@ -5,6 +5,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import InstagramConnect from "@/components/InstagramConnect";
 import GmailConnect from "@/components/GmailConnect";
 import SlackConnect from "@/components/SlackConnect";
+import AnthropicConnectionTest from "@/components/AnthropicConnectionTest";
 
 export default function Sources() {
   const [messages, setMessages] = useState(null);
@@ -70,6 +71,7 @@ export default function Sources() {
 
         <TabsContent value="connections" className="space-y-4 mt-4">
           <div className="grid grid-cols-1 gap-4">
+            <AnthropicConnectionTest />
             <InstagramConnect />
             <GmailConnect />
             <SlackConnect />
