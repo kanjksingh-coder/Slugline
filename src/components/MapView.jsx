@@ -38,6 +38,17 @@ function ResizeMap() {
 export default function MapView({ opportunities, selectedId, onSelect }) {
   const [tilesFailed, setTilesFailed] = useState(false);
   const [flyTo, setFlyTo] = useState(null);
+  const [isDark, setIsDark] = useState(() =>
+    typeof document !== "undefined" && document.documentElement.classList.contains("dark")
+  );
+
+  React.useEffect(() => {
+    const observer = new MutationObserver(() => {
+      setIsDark(document.documentElement.classList.contains("dark"));
+    });
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+    return () => observer.disconnect();
+  }, []);
 
   const mapped = useMemo(() => {
     return opportunities.filter((o) => o.location && o.location.latitude && o.location.longitude);
@@ -72,8 +83,12 @@ export default function MapView({ opportunities, selectedId, onSelect }) {
             <Recenter center={flyTo} />
             <ResizeMap />
             <TileLayer
-              url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-              attribution='&copy; OpenStreetMap contributors'
+              key={isDark ? "dark" : "light"}
+              url={isDark
+                ? "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
+                : "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
+              }
+              attribution='&copy; OpenStreetMap contributors &copy; CARTO'
               eventHandlers={{ error: () => setTilesFailed(true) }}
             />
             {mapped.map((o) => (
