@@ -1,11 +1,11 @@
 import React from "react";
 import { Outlet, NavLink, useNavigate } from "react-router-dom";
-import { LayoutDashboard, Building2, Calendar, Map, Bookmark, Plug, Mail, User, Plus, Signal } from "lucide-react";
+import { LayoutDashboard, GraduationCap, Calendar, Map, Bookmark, Plug, Mail, User, Plus, Signal } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const NAV = [
   { to: "/", label: "Dashboard", icon: LayoutDashboard, end: true },
-  { to: "/hosts", label: "Hosts", icon: Building2 },
+  { to: "/schedule", label: "Schedule", icon: GraduationCap },
   { to: "/calendar", label: "Calendar", icon: Calendar },
   { to: "/map", label: "Map", icon: Map },
   { to: "/saved", label: "Saved", icon: Bookmark },

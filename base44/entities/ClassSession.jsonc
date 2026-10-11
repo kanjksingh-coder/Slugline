@@ -1,0 +1,44 @@
+{
+  "name": "ClassSession",
+  "type": "object",
+  "properties": {
+    "course_name": {
+      "type": "string"
+    },
+    "day_of_week": {
+      "type": "number"
+    },
+    "start_time": {
+      "type": "string"
+    },
+    "end_time": {
+      "type": "string"
+    },
+    "location": {
+      "type": "string"
+    },
+    "instructor": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "course_name",
+    "day_of_week",
+    "start_time",
+    "end_time"
+  ],
+  "rls": {
+    "read": {
+      "created_by_id": "{{user.id}}"
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "created_by_id": "{{user.id}}"
+    },
+    "delete": {
+      "created_by_id": "{{user.id}}"
+    }
+  }
+}

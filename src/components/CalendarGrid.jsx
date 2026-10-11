@@ -1,5 +1,5 @@
-import React, { useMemo } from "react";
-import { ChevronLeft, ChevronRight, CalendarDays, AlertCircle, Clock } from "lucide-react";
+import React, { useMemo, useState } from "react";
+import { ChevronLeft, ChevronRight, CalendarDays, AlertCircle, Clock, GraduationCap } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const ICONS = {
@@ -7,6 +7,7 @@ const ICONS = {
   registration_deadline: AlertCircle,
   application_deadline: AlertCircle,
   registration_opens: Clock,
+  class: GraduationCap,
 };
 
 const COLORS = {
@@ -14,7 +15,10 @@ const COLORS = {
   registration_deadline: "bg-rose-500",
   application_deadline: "bg-purple-500",
   registration_opens: "bg-amber-500",
+  class: "bg-emerald-500",
 };
+
+const DAY_LABELS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
 function buildMonthGrid(year, month) {
   const first = new Date(year, month, 1);
@@ -33,9 +37,32 @@ function entryDateKey(entry) {
   return null;
 }
 
-export default function CalendarGrid({ opportunities, view = "month", onEntryClick }) {
-  const [cursor, setCursor] = React.useState(new Date());
-  const [currentView, setCurrentView] = React.useState(view);
+// Expand recurring weekly classes into occurrences covering prev/current/next
+// month so grid boundary cells (which spill into adjacent months) are filled.
+function expandClasses(classes, year, month) {
+  const out = [];
+  for (let dm = -1; dm <= 1; dm++) {
+    const m = month + dm;
+    const daysInMonth = new Date(year, m + 1, 0).getDate();
+    for (let d = 1; d <= daysInMonth; d++) {
+      const date = new Date(year, m, d);
+      const dow = date.getDay();
+      const key = date.toISOString().slice(0, 10);
+      for (const c of classes) {
+        if (c.day_of_week === dow) out.push({ ...c, dateKey: key });
+      }
+    }
+  }
+  return out;
+}
+
+export default function CalendarGrid({ opportunities, classes = [], view = "month", onEntryClick }) {
+  const [cursor, setCursor] = useState(new Date());
+  const [currentView, setCurrentView] = useState(view);
+  const year = cursor.getFullYear();
+  const month = cursor.getMonth();
+
+  const classOccurrences = useMemo(() => expandClasses(classes, year, month), [classes, year, month]);
 
   const entriesByDate = useMemo(() => {
     const map = {};
@@ -43,25 +70,30 @@ export default function CalendarGrid({ opportunities, view = "month", onEntryCli
       for (const te of opp.time_entries || []) {
         const key = entryDateKey(te);
         if (!key) continue;
-        (map[key] = map[key] || []).push({ entry: te, opportunity: opp });
+        (map[key] = map[key] || []).push({ type: "opp", entry: te, opportunity: opp });
       }
     }
+    for (const occ of classOccurrences) {
+      (map[occ.dateKey] = map[occ.dateKey] || []).push({ type: "class", class: occ });
+    }
     return map;
-  }, [opportunities]);
+  }, [opportunities, classOccurrences]);
 
-  const unscheduled = useMemo(() => {
-    return opportunities.filter((o) =>
-      !(o.time_entries || []).some((te) => entryDateKey(te))
-    );
-  }, [opportunities]);
+  const unscheduled = useMemo(
+    () => opportunities.filter((o) => !(o.time_entries || []).some(entryDateKey)),
+    [opportunities]
+  );
 
   if (currentView === "agenda") {
     const allEntries = [];
     for (const opp of opportunities) {
       for (const te of opp.time_entries || []) {
         const key = entryDateKey(te);
-        if (key) allEntries.push({ entry: te, opportunity: opp, dateKey: key });
+        if (key) allEntries.push({ type: "opp", entry: te, opportunity: opp, dateKey: key });
       }
+    }
+    for (const occ of classOccurrences) {
+      allEntries.push({ type: "class", class: occ, dateKey: occ.dateKey });
     }
     allEntries.sort((a, b) => a.dateKey.localeCompare(b.dateKey));
     return (
@@ -70,7 +102,26 @@ export default function CalendarGrid({ opportunities, view = "month", onEntryCli
           <button onClick={() => setCurrentView("month")} className="text-sm text-slate-500 hover:text-slate-700">Month view</button>
         </div>
         {allEntries.length === 0 && <p className="text-sm text-slate-400 py-8 text-center">No scheduled entries.</p>}
-        {allEntries.map(({ entry, opportunity, dateKey }) => {
+        {allEntries.map((item, i) => {
+          if (item.type === "class") {
+            const c = item.class;
+            return (
+              <div key={`cls-${i}`} className="w-full flex items-center gap-3 p-3 rounded-lg border border-transparent">
+                <div className="w-2 h-2 rounded-full shrink-0 bg-emerald-500" />
+                <GraduationCap className="w-4 h-4 text-slate-400 shrink-0" />
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-medium text-slate-900 truncate">{c.course_name}</p>
+                  <p className="text-xs text-slate-500">
+                    {new Date(item.dateKey + "T00:00:00").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}
+                    {` · ${c.start_time}–${c.end_time}`}
+                    {c.location && ` · ${c.location}`}
+                  </p>
+                </div>
+                <span className="text-xs text-emerald-600">Class</span>
+              </div>
+            );
+          }
+          const { entry, opportunity, dateKey } = item;
           const Icon = ICONS[entry.kind] || CalendarDays;
           const color = COLORS[entry.kind] || "bg-slate-400";
           return (
@@ -108,8 +159,6 @@ export default function CalendarGrid({ opportunities, view = "month", onEntryCli
     );
   }
 
-  const year = cursor.getFullYear();
-  const month = cursor.getMonth();
   const cells = buildMonthGrid(year, month);
   const monthName = cursor.toLocaleDateString("en-US", { month: "long", year: "numeric" });
   const todayKey = new Date().toISOString().slice(0, 10);
@@ -130,7 +179,7 @@ export default function CalendarGrid({ opportunities, view = "month", onEntryCli
         </div>
       </div>
       <div className="grid grid-cols-7 gap-px bg-slate-200 rounded-lg overflow-hidden border border-slate-200">
-        {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((d) => (
+        {DAY_LABELS.map((d) => (
           <div key={d} className="bg-slate-50 py-2 text-center text-xs font-medium text-slate-500">{d}</div>
         ))}
         {cells.map((date, i) => {
@@ -142,7 +191,21 @@ export default function CalendarGrid({ opportunities, view = "month", onEntryCli
             <div key={i} className={cn("bg-white min-h-[80px] sm:min-h-[110px] p-1.5 overflow-hidden", isToday && "bg-blue-50/30")}>
               <div className={cn("text-xs mb-1", isToday ? "font-bold text-blue-600" : "text-slate-400")}>{date.getDate()}</div>
               <div className="space-y-1">
-                {entries.slice(0, 3).map(({ entry, opportunity }) => {
+                {entries.slice(0, 3).map((item, j) => {
+                  if (item.type === "class") {
+                    const c = item.class;
+                    return (
+                      <div
+                        key={`cls-${i}-${j}`}
+                        className="w-full flex items-center gap-1 px-1.5 py-0.5 rounded min-w-0"
+                        title={`${c.course_name} · ${c.start_time}–${c.end_time}`}
+                      >
+                        <div className="w-1.5 h-1.5 rounded-full shrink-0 bg-emerald-500" />
+                        <span className="text-xs text-slate-700 truncate">{c.course_name}</span>
+                      </div>
+                    );
+                  }
+                  const { entry, opportunity } = item;
                   const color = COLORS[entry.kind] || "bg-slate-400";
                   return (
                     <button

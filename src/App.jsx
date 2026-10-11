@@ -10,7 +10,7 @@ import ProtectedRoute from '@/components/ProtectedRoute';
 import Layout from '@/components/Layout';
 import Home from '@/pages/Home';
 import Import from '@/pages/Import';
-import Hosts from '@/pages/Hosts';
+import Schedule from '@/pages/Schedule';
 import CalendarPage from '@/pages/CalendarPage';
 import MapPage from '@/pages/MapPage';
 import Saved from '@/pages/Saved';
@@ -58,7 +58,7 @@ const AuthenticatedApp = () => {
         <Route element={<Layout />}>
           <Route path="/" element={<Home />} />
           <Route path="/import" element={<Import />} />
-          <Route path="/hosts" element={<Hosts />} />
+          <Route path="/schedule" element={<Schedule />} />
           <Route path="/calendar" element={<CalendarPage />} />
           <Route path="/map" element={<MapPage />} />
           <Route path="/saved" element={<Saved />} />
