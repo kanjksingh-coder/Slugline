@@ -50,7 +50,7 @@ export default function Sources() {
     <div className="space-y-5">
       <div>
         <h1 className="text-2xl font-semibold text-slate-900">Sources</h1>
-        <p className="text-sm text-slate-500 mt-1">Imported source messages. Manual import is the active path. Live connectors (Slack, Discord, Gmail) are deferred — they require authorized API access not yet configured.</p>
+        <p className="text-sm text-slate-500 mt-1">Imported source messages and connector status.</p>
       </div>
 
       {/* Connector status */}
@@ -60,7 +60,7 @@ export default function Sources() {
           <ConnectorRow name="Manual paste" status="active" desc="Paste announcement text — always available." />
           <ConnectorRow name="Slack" status="deferred" desc="Requires an installed app in a controlled workspace. Not connected." />
           <ConnectorRow name="Discord" status="deferred" desc="Requires a bot with message-content intent. Not connected." />
-          <ConnectorRow name="Gmail" status="deferred" desc="Restricted OAuth scope. Not connected." />
+          <ConnectorRow name="Gmail" status="active" desc="Connect and scan from the Connected accounts page." />
         </div>
       </div>
 

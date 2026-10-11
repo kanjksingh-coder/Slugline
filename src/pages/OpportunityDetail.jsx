@@ -166,9 +166,6 @@ export default function OpportunityDetail() {
                 <ExternalLink className="w-3.5 h-3.5" /> Join online
               </a>
             )}
-            {detail.location.mode !== "online" && detail.location.geocode_status !== "verified" && (
-              <p className="text-xs text-slate-400">No verified map coordinates for this venue.</p>
-            )}
           </div>
         ) : (
           <p className="text-sm text-slate-400 py-2">Location not provided.</p>
@@ -248,7 +245,7 @@ export default function OpportunityDetail() {
       </Section>
 
       {/* Source / freshness */}
-      <Section title="Source & freshness" icon={Calendar}>
+      <Section title="Source" icon={Calendar}>
         <div className="space-y-1.5 text-sm">
           <div className="flex justify-between"><span className="text-slate-500">Source</span><span className="text-slate-700">{detail.source_label}</span></div>
           {detail.source_url && (

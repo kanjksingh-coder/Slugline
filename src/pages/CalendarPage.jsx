@@ -69,7 +69,7 @@ export default function CalendarPage() {
     <div className="space-y-5">
       <div>
         <h1 className="text-2xl font-semibold text-slate-900">Calendar</h1>
-        <p className="text-sm text-slate-500 mt-1">Event sessions, registration deadlines, and application deadlines shown separately. Date-only entries appear without an invented time.</p>
+        <p className="text-sm text-slate-500 mt-1">Deadlines and event sessions, day by day.</p>
       </div>
       <FilterBar filters={filters} onChange={updateFilters} hosts={hosts} interests={profile?.interests || []} />
       {loading ? (

@@ -88,7 +88,7 @@ export default function Import() {
           <Shield className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
           <div className="text-sm text-amber-800">
             <p className="font-medium mb-1">What gets sent to the AI</p>
-            <p className="text-amber-700">The announcement text, source label, and publication time are sent to the AI provider for extraction. No credentials, recipient lists, or your profile data are sent.</p>
+            <p className="text-amber-700">The announcement text and source details are sent to the AI provider. No credentials or profile data are sent.</p>
           </div>
         </div>
       </div>
@@ -150,7 +150,7 @@ export default function Import() {
 
         <label className="flex items-start gap-2 cursor-pointer">
           <input type="checkbox" checked={consented} onChange={(e) => setConsented(e.target.checked)} className="mt-0.5" />
-          <span className="text-sm text-slate-600">I understand this text will be sent to the AI provider for extraction.</span>
+          <span className="text-sm text-slate-600">I understand and consent to extraction.</span>
         </label>
 
         {error && (

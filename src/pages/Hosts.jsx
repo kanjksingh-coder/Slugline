@@ -61,7 +61,7 @@ export default function Hosts() {
     <div className="space-y-5">
       <div>
         <h1 className="text-2xl font-semibold text-slate-900">Hosts</h1>
-        <p className="text-sm text-slate-500 mt-1">Organizers extracted from your imported announcements. Follow a host to boost its opportunities in your feed.</p>
+        <p className="text-sm text-slate-500 mt-1">Follow hosts to boost their opportunities in your feed.</p>
       </div>
 
       {(!hosts || hosts.length === 0) ? (

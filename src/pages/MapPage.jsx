@@ -70,7 +70,7 @@ export default function MapPage() {
     <div className="space-y-5">
       <div>
         <h1 className="text-2xl font-semibold text-slate-900">Map</h1>
-        <p className="text-sm text-slate-500 mt-1">Only verified physical locations appear as markers. Online and unresolved entries are listed separately.</p>
+        <p className="text-sm text-slate-500 mt-1">Verified physical locations only.</p>
       </div>
       <FilterBar filters={filters} onChange={updateFilters} hosts={hosts} interests={profile?.interests || []} />
       {loading ? (

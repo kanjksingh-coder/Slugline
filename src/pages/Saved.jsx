@@ -49,7 +49,7 @@ export default function Saved() {
     <div className="space-y-5">
       <div>
         <h1 className="text-2xl font-semibold text-slate-900">Saved</h1>
-        <p className="text-sm text-slate-500 mt-1">Opportunities you've bookmarked. Saving doesn't sign you up or send a message.</p>
+        <p className="text-sm text-slate-500 mt-1">Opportunities you've bookmarked.</p>
       </div>
       {(!opps || opps.length === 0) ? (
         <div className="text-center py-16">
