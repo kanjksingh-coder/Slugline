@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { Plug, Loader2, FileText, Trash2, AlertCircle } from "lucide-react";
+import InstagramConnect from "@/components/InstagramConnect";
 
 export default function Sources() {
   const [messages, setMessages] = useState(null);
@@ -59,10 +60,12 @@ export default function Sources() {
         <div className="space-y-2">
           <ConnectorRow name="Manual paste" status="active" desc="Paste announcement text — always available." />
           <ConnectorRow name="Slack" status="deferred" desc="Requires an installed app in a controlled workspace. Not connected." />
-          <ConnectorRow name="Discord" status="deferred" desc="Requires a bot with message-content intent. Not connected." />
           <ConnectorRow name="Gmail" status="active" desc="Connect and scan from the Connected accounts page." />
         </div>
       </div>
+
+      {/* Instagram connector */}
+      <InstagramConnect />
 
       {/* Source messages */}
       <div className="bg-white rounded-xl border border-slate-200 p-5">
