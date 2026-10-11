@@ -13,7 +13,8 @@ export function getAnthropicModel(): string {
 
 export interface AnthropicMessage {
   role: "user" | "assistant";
-  content: string;
+  // string = text-only; array = multimodal content blocks (image/document + text) per Anthropic Messages API.
+  content: string | any[];
 }
 
 export interface AnthropicCallOptions {

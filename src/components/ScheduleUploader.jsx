@@ -31,32 +31,12 @@ export default function ScheduleUploader({ onSaved }) {
     setExtracted(null);
     try {
       const up = await base44.integrations.Core.UploadPrivateFile({ file });
-      const signed = await base44.integrations.Core.CreateFileSignedUrl({ file_uri: up.file_uri, expires_in: 600 });
-      const res = await base44.integrations.Core.ExtractDataFromUploadedFile({
-        file_url: signed.signed_url,
-        json_schema: {
-          type: "object",
-          properties: {
-            classes: {
-              type: "array",
-              items: {
-                type: "object",
-                properties: {
-                  course_name: { type: "string" },
-                  days: { type: "array", items: { type: "string" } },
-                  start_time: { type: "string" },
-                  end_time: { type: "string" },
-                  location: { type: "string" },
-                  instructor: { type: "string" }
-                }
-              }
-            }
-          }
-        }
+      const res = await base44.functions.invoke("scanSchedule", {
+        file_uri: up.file_uri,
+        content_type: file.type || "application/pdf",
       });
-      if (res.status !== "success" || !res.output) throw new Error(res.details || "Could not read the schedule");
-      const out = res.output;
-      const raw = Array.isArray(out) ? out.flatMap((o) => (o && o.classes ? o.classes : o)) : (out && out.classes ? out.classes : []);
+      if (!res.data?.ok) throw new Error(res.data?.error || "Could not read the schedule");
+      const raw = res.data.classes || [];
 
       const rows = [];
       for (const c of raw) {
