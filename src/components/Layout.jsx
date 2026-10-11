@@ -1,6 +1,6 @@
 import React from "react";
 import { Outlet, NavLink, useNavigate } from "react-router-dom";
-import { LayoutDashboard, GraduationCap, Calendar, Map, Bookmark, Plug, Mail, User, Plus, Signal } from "lucide-react";
+import { LayoutDashboard, GraduationCap, Calendar, Map, Bookmark, Plug, User, Plus, Signal } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const NAV = [
@@ -10,7 +10,6 @@ const NAV = [
   { to: "/map", label: "Map", icon: Map },
   { to: "/saved", label: "Saved", icon: Bookmark },
   { to: "/sources", label: "Sources", icon: Plug },
-  { to: "/accounts", label: "Accounts", icon: Mail },
   { to: "/profile", label: "Profile", icon: User },
 ];
 
