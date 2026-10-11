@@ -2,6 +2,7 @@
 // scan can run entirely backend-side (tokens never reach the client).
 // The LLM only interprets; deterministic code validates, normalizes, and writes.
 import { resolveLocationFromCandidate } from "./venues.ts";
+import { resolveLocationWithAI } from "./locationResolver.ts";
 
 export const EXTRACTION_SCHEMA = {
   type: "object",
@@ -206,6 +207,17 @@ export async function persistCandidate(base44, candidate, opts, hostByName) {
   }
   if (candidate.location) {
     const loc = resolveLocationFromCandidate(candidate.location, campusId);
+    // If the deterministic registry didn't match, try AI-powered resolution
+    // to catch abbreviated/alternate building names (e.g. "Kresge Acad" → Kresge College).
+    if (loc && !loc.latitude && (loc.mode === "physical" || loc.mode === "hybrid") && loc.venue_name) {
+      const aiHit = await resolveLocationWithAI(loc.venue_name, campusId);
+      if (aiHit) {
+        loc.latitude = aiHit.latitude;
+        loc.longitude = aiHit.longitude;
+        loc.venue_name = aiHit.venue_name;
+        loc.geocode_status = "approximate";
+      }
+    }
     if (loc) await base44.entities.Location.create({ opportunity_id: opp.id, ...loc });
   }
   if (candidate.action_links) {
