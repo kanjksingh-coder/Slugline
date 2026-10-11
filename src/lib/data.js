@@ -2,21 +2,36 @@
 // Server does the filtering; we join client-side by opportunity_id.
 import { base44 } from "@/api/base44Client";
 
+// Retry a read on rate-limit errors with exponential backoff so concurrent
+// bursts (several pages each firing multiple filter calls) don't surface as
+// hard errors to the user.
+async function withRetry(fn, retries = 3) {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await fn();
+    } catch (e) {
+      const rateLimited = /rate limit/i.test(e?.message || "");
+      if (attempt >= retries || !rateLimited) throw e;
+      await new Promise((r) => setTimeout(r, 800 * Math.pow(2, attempt)));
+    }
+  }
+}
+
 // Load a page of opportunities with their time entries and locations attached.
 export async function loadOpportunitiesWithRelations(query = {}, options = {}) {
-  const oppsResp = await base44.entities.Opportunity.filter(query, {
+  const oppsResp = await withRetry(() => base44.entities.Opportunity.filter(query, {
     sort: options.sort || "-created_date",
     limit: options.limit || 50,
     ...options.cursorOpts,
-  });
+  }));
   const opps = oppsResp.items || [];
   if (opps.length === 0) return { items: [], next_cursor: oppsResp.next_cursor, has_more: oppsResp.has_more };
 
   const ids = opps.map((o) => o.id);
   const [timesResp, locsResp, actionsResp] = await Promise.all([
-    base44.entities.TimeEntry.filter({ opportunity_id: { $in: ids } }, { limit: 500 }),
-    base44.entities.Location.filter({ opportunity_id: { $in: ids } }, { limit: 500 }),
-    base44.entities.ActionLink.filter({ opportunity_id: { $in: ids } }, { limit: 500 }),
+    withRetry(() => base44.entities.TimeEntry.filter({ opportunity_id: { $in: ids } }, { limit: 500 })),
+    withRetry(() => base44.entities.Location.filter({ opportunity_id: { $in: ids } }, { limit: 500 })),
+    withRetry(() => base44.entities.ActionLink.filter({ opportunity_id: { $in: ids } }, { limit: 500 })),
   ]);
 
   const timesByOpp = {};
@@ -54,15 +69,15 @@ function sortTimeEntries(a, b) {
 
 // Load a single opportunity's full detail.
 export async function loadOpportunityDetail(id) {
-  const opp = await base44.entities.Opportunity.get(id);
+  const opp = await withRetry(() => base44.entities.Opportunity.get(id));
   if (!opp) return null;
   const [timesResp, locsResp, linksResp, evidenceResp, reviewsResp, actionResp] = await Promise.all([
-    base44.entities.TimeEntry.filter({ opportunity_id: id }, { limit: 100 }),
-    base44.entities.Location.filter({ opportunity_id: id }, { limit: 10 }),
-    base44.entities.ActionLink.filter({ opportunity_id: id }, { limit: 50 }),
-    base44.entities.Evidence.filter({ opportunity_id: id }, { limit: 100 }),
-    base44.entities.Review.filter({ opportunity_id: id }, { limit: 50 }),
-    base44.entities.UserAction.filter({ opportunity_id: id }, { limit: 5 }),
+    withRetry(() => base44.entities.TimeEntry.filter({ opportunity_id: id }, { limit: 100 })),
+    withRetry(() => base44.entities.Location.filter({ opportunity_id: id }, { limit: 10 })),
+    withRetry(() => base44.entities.ActionLink.filter({ opportunity_id: id }, { limit: 50 })),
+    withRetry(() => base44.entities.Evidence.filter({ opportunity_id: id }, { limit: 100 })),
+    withRetry(() => base44.entities.Review.filter({ opportunity_id: id }, { limit: 50 })),
+    withRetry(() => base44.entities.UserAction.filter({ opportunity_id: id }, { limit: 5 })),
   ]);
   return {
     ...opp,
@@ -105,7 +120,7 @@ export function getEventSession(timeEntries) {
 // Load user actions (saved/hidden) for a set of opportunities.
 export async function loadUserActions(opportunityIds) {
   if (!opportunityIds.length) return {};
-  const resp = await base44.entities.UserAction.filter({ opportunity_id: { $in: opportunityIds } }, { limit: 500 });
+  const resp = await withRetry(() => base44.entities.UserAction.filter({ opportunity_id: { $in: opportunityIds } }, { limit: 500 }));
   const map = {};
   (resp.items || []).forEach((a) => { map[a.opportunity_id] = a; });
   return map;
