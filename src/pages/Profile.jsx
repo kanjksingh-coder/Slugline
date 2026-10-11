@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { Loader2, Plus, X, Check } from "lucide-react";
 import { cn } from "@/lib/utils";
+import AccountSettings from "@/components/AccountSettings";
 
 const CAMPUSES = [
   { id: "ucsc", name: "UC Santa Cruz" },
@@ -82,6 +83,9 @@ export default function Profile() {
         <h1 className="text-2xl font-semibold text-slate-900">Profile</h1>
         <p className="text-sm text-slate-500 mt-1">Your campus, timezone, and interests shape what appears in your feed.</p>
       </div>
+
+      {/* Account: name, email, logout */}
+      <AccountSettings />
 
       {/* Campus & timezone */}
       <div className="bg-white rounded-xl border border-slate-200 p-5 space-y-4">
