@@ -9,6 +9,11 @@
 // venue resolution stay identical to the legacy path.
 import { EXTRACTION_PROMPT, persistCandidate } from "./extraction.ts";
 import { callAnthropic } from "./anthropic.ts";
+import { runEnhancedVerification } from "./crossSourceVerifier.ts";
+
+const CAMPUS_NAMES: Record<string, string> = {
+  ucsc: "UC Santa Cruz",
+};
 
 const COORDINATOR_PROMPT = `You are the Slugline coordinator. You decide whether a campus source message should be processed for opportunity extraction or ignored.
 
@@ -225,22 +230,38 @@ export async function processMessageWithAgents(base44: any, opts: ProcessOptions
     // Verification agent — independent second pass for field-level confidence.
     const ver = await runVerificationAgent(candidate, text);
     if (ver && Array.isArray(ver.fields)) {
-      let lowFlags = 0;
-      for (const f of ver.fields) {
-        if (f.confidence === "low" && f.field_path) {
-          await base44.entities.Review.create({
-            opportunity_id: opp.id, field_path: f.field_path,
-            proposed_value: "", reason: f.reason || "low confidence", status: "pending",
+      const lowFields = ver.fields.filter((f) => f.confidence === "low" && f.field_path);
+      if (lowFields.length > 0) {
+        // Enhanced verification: cross-check with other sources + web lookup
+        // before marking as unresolved. Only if both fail do we keep needs_review.
+        const campusName = (CAMPUS_NAMES as any)[campusId || "ucsc"] || "UC Santa Cruz";
+        const enhanced = await runEnhancedVerification(base44, candidate, sourceLabel, campusName);
+
+        if (enhanced.verified) {
+          // Cross-source or web lookup confirmed the event — clear the uncertainty.
+          opp.review_status = "ready";
+          await base44.entities.Opportunity.update(opp.id, {
+            review_status: "ready",
+            uncertainty_reasons: [],
           });
-          totalReviews++;
-          lowFlags++;
+          const last = createdOpps[createdOpps.length - 1];
+          if (last && last.id === opp.id) last.review_status = "ready";
+        } else {
+          // Both agents failed — keep as needs_review and create review entries.
+          for (const f of lowFields) {
+            await base44.entities.Review.create({
+              opportunity_id: opp.id, field_path: f.field_path,
+              proposed_value: "", reason: f.reason || "low confidence", status: "pending",
+            });
+            totalReviews++;
+          }
+          if (opp.review_status !== "needs_review") {
+            await base44.entities.Opportunity.update(opp.id, { review_status: "needs_review" });
+            opp.review_status = "needs_review";
+            const last = createdOpps[createdOpps.length - 1];
+            if (last && last.id === opp.id) last.review_status = "needs_review";
+          }
         }
-      }
-      if (lowFlags > 0 && opp.review_status !== "needs_review") {
-        await base44.entities.Opportunity.update(opp.id, { review_status: "needs_review" });
-        opp.review_status = "needs_review";
-        const last = createdOpps[createdOpps.length - 1];
-        if (last && last.id === opp.id) last.review_status = "needs_review";
       }
     }
   }
