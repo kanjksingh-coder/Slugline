@@ -12,13 +12,15 @@ export default async function(req) {
     // Current app user's Slack OAuth token — kept server-side, never returned to the client.
     const { accessToken } = await base44.asServiceRole.connectors.getCurrentAppUserConnection(CONNECTOR_ID);
 
-    // Slack users.identity: read-only, returns the user and team. Requires identity.basic.
-    const res = await fetch(`https://slack.com/api/users.identity?token=${encodeURIComponent(accessToken)}`, {
+    // Slack auth.test: read-only, works with any valid user token, returns user and team.
+    const res = await fetch('https://slack.com/api/auth.test', {
+      method: 'POST',
+      headers: { 'Authorization': `Bearer ${accessToken}`, 'Content-Type': 'application/json' },
       signal: AbortSignal.timeout(10000),
     });
     if (!res.ok) {
       const details = await res.text();
-      return Response.json({ error: 'Slack identity fetch failed', details }, { status: 502 });
+      return Response.json({ error: 'Slack auth check failed', details }, { status: 502 });
     }
     const data = await res.json();
     if (!data.ok) {
@@ -26,10 +28,10 @@ export default async function(req) {
     }
 
     return Response.json({
-      user_id: data.user?.id,
-      name: data.user?.name,
-      team_id: data.team?.id,
-      team_name: data.team?.name,
+      user_id: data.user_id,
+      name: data.user,
+      team_id: data.team_id,
+      team_name: data.team,
     });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });
