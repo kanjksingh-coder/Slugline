@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from "react";
 import { base44 } from "@/api/base44Client";
-import { Plug, Loader2, FileText, Trash2, AlertCircle } from "lucide-react";
+import { Loader2, FileText, Trash2 } from "lucide-react";
 import InstagramConnect from "@/components/InstagramConnect";
+import GmailConnect from "@/components/GmailConnect";
+import SlackConnect from "@/components/SlackConnect";
 
 export default function Sources() {
   const [messages, setMessages] = useState(null);
@@ -51,21 +53,15 @@ export default function Sources() {
     <div className="space-y-5">
       <div>
         <h1 className="text-2xl font-semibold text-slate-900">Sources</h1>
-        <p className="text-sm text-slate-500 mt-1">Imported source messages and connector status.</p>
+        <p className="text-sm text-slate-500 mt-1">Connect accounts and review imported source messages.</p>
       </div>
 
-      {/* Connector status */}
-      <div className="bg-white rounded-xl border border-slate-200 p-5">
-        <h2 className="text-sm font-semibold text-slate-900 mb-3">Connectors</h2>
-        <div className="space-y-2">
-          <ConnectorRow name="Manual paste" status="active" desc="Paste announcement text — always available." />
-          <ConnectorRow name="Slack" status="deferred" desc="Requires an installed app in a controlled workspace. Not connected." />
-          <ConnectorRow name="Gmail" status="active" desc="Connect and scan from the Connected accounts page." />
-        </div>
+      {/* Connection boxes */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <InstagramConnect />
+        <GmailConnect />
+        <SlackConnect />
       </div>
-
-      {/* Instagram connector */}
-      <InstagramConnect />
 
       {/* Source messages */}
       <div className="bg-white rounded-xl border border-slate-200 p-5">
@@ -94,29 +90,6 @@ export default function Sources() {
             ))}
           </div>
         )}
-      </div>
-    </div>
-  );
-}
-
-function ConnectorRow({ name, status, desc }) {
-  const styles = {
-    active: { dot: "bg-emerald-500", label: "Active", text: "text-emerald-600" },
-    deferred: { dot: "bg-slate-300", label: "Not connected", text: "text-slate-400" },
-  };
-  const s = styles[status];
-  return (
-    <div className="flex items-center justify-between gap-3 py-2 border-b border-slate-100 last:border-0">
-      <div className="flex items-center gap-2.5 min-w-0">
-        <Plug className="w-4 h-4 text-slate-400 shrink-0" />
-        <div className="min-w-0">
-          <p className="text-sm font-medium text-slate-900">{name}</p>
-          <p className="text-xs text-slate-400">{desc}</p>
-        </div>
-      </div>
-      <div className="flex items-center gap-1.5 shrink-0">
-        <span className={`w-2 h-2 rounded-full ${s.dot}`} />
-        <span className={`text-xs font-medium ${s.text}`}>{s.label}</span>
       </div>
     </div>
   );
