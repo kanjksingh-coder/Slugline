@@ -123,84 +123,95 @@ export default function GmailConnect() {
   }
 
   const configured = GMAIL_CONNECTOR_ID !== "PENDING_REGISTRATION";
+  const canVerify = ["connected", "reconnect_required", "permission_missing"].includes(status);
+
+  // Primary action button shown in the header (horizontal with refresh).
+  const PrimaryButton = () => {
+    if (!configured || status === "temporarily_unavailable") return null;
+    if (status === "connected") {
+      return (
+        <button onClick={handleDisconnect} disabled={!!busy} className="text-sm text-slate-500 hover:text-slate-700 disabled:opacity-50">
+          {busy === "disconnecting" ? "Disconnecting…" : "Disconnect"}
+        </button>
+      );
+    }
+    const label =
+      status === "reconnect_required" ? "Reconnect" :
+      status === "permission_missing" ? "Authorize again" :
+      "Connect Gmail";
+    return (
+      <button onClick={handleConnect} disabled={!!busy} className="inline-flex items-center gap-2 px-3 py-1.5 text-sm rounded-lg bg-slate-900 text-white hover:bg-slate-800 disabled:opacity-50">
+        {busy === "connecting" ? <><Loader2 className="w-4 h-4 animate-spin" /> Connecting…</> : <><Mail className="w-4 h-4" /> {label}</>}
+      </button>
+    );
+  };
 
   return (
-    <section className="bg-white border border-slate-200 rounded-xl p-4 sm:p-5" aria-live="polite">
-      <div className="flex items-start justify-between gap-3 mb-3">
-        <div className="flex items-center gap-2">
-          <Mail className="w-5 h-5 text-slate-700" />
+    <section className="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 flex flex-col" aria-live="polite">
+      <div className="flex items-center justify-between gap-3 mb-3">
+        <div className="flex items-center gap-2 min-w-0">
+          <Mail className="w-5 h-5 text-slate-700 shrink-0" />
           <h3 className="font-semibold text-slate-900">Gmail</h3>
           <StatusPill status={status} />
         </div>
-        <div className="flex items-center gap-2">
-          {["connected", "reconnect_required", "permission_missing"].includes(status) && (
+        <div className="flex items-center gap-2 shrink-0">
+          {canVerify && (
             <button onClick={handleVerify} disabled={!!busy} className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500" title="Check connection" aria-label="Check connection">
               <RefreshCw className={cn("w-4 h-4", busy === "verifying" && "animate-spin")} />
             </button>
           )}
+          <PrimaryButton />
         </div>
       </div>
 
-      {!configured && (
-        <p className="text-sm text-slate-500">Gmail connection is not available yet.</p>
-      )}
+      <div className="text-sm text-slate-500 flex-1">
+        {!configured && <p>Gmail connection is not available yet.</p>}
 
-      {configured && status === "disconnected" && (
-        <>
-          <p className="text-sm text-slate-500 mb-3">
-            Connect Gmail to find opportunities in your email. Slugline requests read-only access. It cannot send, edit, or delete your emails. Connecting verifies your account; it does not start an email scan.
-          </p>
-          <button onClick={handleConnect} disabled={!!busy} className="inline-flex items-center gap-2 px-3 py-1.5 text-sm rounded-lg bg-slate-900 text-white hover:bg-slate-800 disabled:opacity-50">
-            {busy === "connecting" ? <><Loader2 className="w-4 h-4 animate-spin" /> Connecting…</> : <><Mail className="w-4 h-4" /> Connect Gmail</>}
-          </button>
-          <p className="text-xs text-slate-400 mt-3 flex items-center gap-1">
-            <ShieldCheck className="w-3.5 h-3.5" /> Read-only. Your password stays with Google.
-          </p>
-        </>
-      )}
+        {configured && status === "disconnected" && (
+          <p>Connect Gmail to find opportunities in your email. Read-only — Slugline cannot send, edit, or delete your emails. Connecting verifies your account; it does not start a scan.</p>
+        )}
 
-      {popupOpen && (
-        <p className="text-sm text-slate-500 flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin" /> Complete the Google sign-in in the other window…</p>
-      )}
+        {popupOpen && (
+          <p className="flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin" /> Complete the Google sign-in in the other window…</p>
+        )}
 
-      {busy === "verifying" && !popupOpen && (
-        <p className="text-sm text-slate-500 flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin" /> Checking connection…</p>
-      )}
+        {busy === "verifying" && !popupOpen && (
+          <p className="flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin" /> Checking connection…</p>
+        )}
+
+        {status === "reconnect_required" && (
+          <p className="text-amber-700 flex items-center gap-1.5"><AlertTriangle className="w-4 h-4" /> Please reconnect Gmail to restore access.</p>
+        )}
+
+        {status === "permission_missing" && (
+          <p className="text-amber-700">Gmail read access is needed to scan opportunities. You can continue using Slugline without connecting.</p>
+        )}
+
+        {status === "temporarily_unavailable" && (
+          <p>We couldn't check Gmail right now. Please try again later.</p>
+        )}
+      </div>
 
       {status === "connected" && email && (
-        <div className="space-y-2">
+        <div className="mt-3 space-y-2">
           <div>
             <p className="text-xs text-slate-400 uppercase tracking-wide">Connected Gmail</p>
             <p className="text-sm font-medium text-slate-900">{email}</p>
           </div>
           {lastVerified && <p className="text-xs text-slate-400">Last checked {new Date(lastVerified).toLocaleString()}</p>}
+        </div>
+      )}
+
+      {configured && status === "disconnected" && (
+        <p className="text-xs text-slate-400 mt-3 flex items-center gap-1">
+          <ShieldCheck className="w-3.5 h-3.5" /> Read-only. Your password stays with Google.
+        </p>
+      )}
+
+      {status === "connected" && email && (
+        <div className="mt-3">
           <GmailScan />
-          <button onClick={handleDisconnect} disabled={!!busy} className="text-sm text-slate-500 hover:text-slate-700 disabled:opacity-50">
-            {busy === "disconnecting" ? "Disconnecting…" : "Disconnect"}
-          </button>
         </div>
-      )}
-
-      {status === "reconnect_required" && (
-        <div className="space-y-2">
-          <p className="text-sm text-amber-700 flex items-center gap-1.5"><AlertTriangle className="w-4 h-4" /> Please reconnect Gmail to restore access.</p>
-          <button onClick={handleConnect} disabled={!!busy} className="inline-flex items-center gap-2 px-3 py-1.5 text-sm rounded-lg bg-slate-900 text-white hover:bg-slate-800 disabled:opacity-50">
-            {busy === "connecting" ? <><Loader2 className="w-4 h-4 animate-spin" /> Connecting…</> : "Reconnect Gmail"}
-          </button>
-        </div>
-      )}
-
-      {status === "permission_missing" && (
-        <div className="space-y-2">
-          <p className="text-sm text-amber-700">Gmail read access is needed to scan opportunities. You can continue using Slugline without connecting.</p>
-          <button onClick={handleConnect} disabled={!!busy} className="inline-flex items-center gap-2 px-3 py-1.5 text-sm rounded-lg bg-slate-900 text-white hover:bg-slate-800 disabled:opacity-50">
-            Authorize again
-          </button>
-        </div>
-      )}
-
-      {status === "temporarily_unavailable" && (
-        <p className="text-sm text-slate-500">We couldn't check Gmail right now. Please try again later.</p>
       )}
 
       {notice && <p className="text-sm text-slate-500 mt-3">{notice}</p>}
