@@ -1,9 +1,20 @@
 import React, { useMemo, useState } from "react";
 import { MapContainer, TileLayer, Marker, Popup, useMap } from "react-leaflet";
-import { MapPin, Video, Link2 } from "lucide-react";
+import { MapPin, Video, Link2, GraduationCap } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { lookupCampusVenue } from "@/lib/venues";
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
+
+const DAY_LABELS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+const classIcon = L.divIcon({
+  className: "",
+  html: '<div style="background:#10b981;width:26px;height:26px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center"><span style="transform:rotate(45deg);color:#fff;font-size:13px;font-weight:700">C</span></div>',
+  iconSize: [26, 26],
+  iconAnchor: [13, 26],
+  popupAnchor: [0, -24],
+});
 
 // Fix default marker icons in Vite
 delete L.Icon.Default.prototype._getIconUrl;
@@ -35,7 +46,7 @@ function ResizeMap() {
   return null;
 }
 
-export default function MapView({ opportunities, selectedId, onSelect }) {
+export default function MapView({ opportunities, classes = [], selectedId, onSelect }) {
   const [tilesFailed, setTilesFailed] = useState(false);
   const [flyTo, setFlyTo] = useState(null);
   const [isDark, setIsDark] = useState(() =>
@@ -58,6 +69,21 @@ export default function MapView({ opportunities, selectedId, onSelect }) {
     return opportunities.filter((o) => !o.location || !o.location.latitude || !o.location.longitude);
   }, [opportunities]);
 
+  // Resolve class text locations to coordinates via the campus venue registry
+  const mappedClasses = useMemo(() => {
+    return classes
+      .map((c) => {
+        const venue = lookupCampusVenue(c.location);
+        if (!venue) return null;
+        return { ...c, _lat: venue.latitude, _lng: venue.longitude, _venue: venue.venue_name };
+      })
+      .filter(Boolean);
+  }, [classes]);
+
+  const unmappedClasses = useMemo(() => {
+    return classes.filter((c) => !lookupCampusVenue(c.location));
+  }, [classes]);
+
   const selected = mapped.find((o) => o.id === selectedId);
 
   React.useEffect(() => {
@@ -70,7 +96,7 @@ export default function MapView({ opportunities, selectedId, onSelect }) {
         <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 text-sm text-amber-700">
           Map tiles unavailable. Showing the venue list instead.
         </div>
-        <VenueList mapped={mapped} unmapped={unmapped} onSelect={onSelect} />
+        <VenueList mapped={mapped} unmapped={unmapped} onSelect={onSelect} mappedClasses={mappedClasses} unmappedClasses={unmappedClasses} />
       </div>
     );
   }
@@ -102,19 +128,53 @@ export default function MapView({ opportunities, selectedId, onSelect }) {
                 </Popup>
               </Marker>
             ))}
+            {mappedClasses.map((c) => (
+              <Marker
+                key={`cls-${c.id}`}
+                position={[c._lat, c._lng]}
+                icon={classIcon}
+              >
+                <Popup>
+                  <div className="min-w-[180px]">
+                    <p className="font-semibold text-sm">{c.course_name}</p>
+                    <p className="text-xs text-slate-500">{DAY_LABELS[c.day_of_week]} {c.start_time}–{c.end_time}</p>
+                    {c._venue && <p className="text-xs text-slate-500">{c._venue}</p>}
+                  </div>
+                </Popup>
+              </Marker>
+            ))}
           </MapContainer>
         </div>
         <div className="space-y-3">
-          <VenueList mapped={mapped} unmapped={unmapped} onSelect={onSelect} selectedId={selectedId} />
+          <VenueList mapped={mapped} unmapped={unmapped} onSelect={onSelect} selectedId={selectedId} mappedClasses={mappedClasses} unmappedClasses={unmappedClasses} />
         </div>
       </div>
     </div>
   );
 }
 
-function VenueList({ mapped, unmapped, onSelect, selectedId }) {
+function VenueList({ mapped, unmapped, onSelect, selectedId, mappedClasses = [], unmappedClasses = [] }) {
   return (
     <div className="space-y-3 max-h-[500px] overflow-y-auto">
+      {mappedClasses.length > 0 && (
+        <div>
+          <p className="text-xs font-medium text-slate-400 uppercase tracking-wide mb-2">Classes ({mappedClasses.length})</p>
+          <div className="space-y-1.5">
+            {mappedClasses.map((c) => (
+              <div
+                key={`cls-${c.id}`}
+                className="w-full flex items-start gap-2 p-2.5 rounded-lg text-left border border-slate-200"
+              >
+                <GraduationCap className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                <div className="min-w-0">
+                  <p className="text-sm font-medium text-slate-900 truncate">{c.course_name}</p>
+                  <p className="text-xs text-slate-500">{DAY_LABELS[c.day_of_week]} {c.start_time}–{c.end_time} · {c._venue}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
       {mapped.length > 0 && (
         <div>
           <p className="text-xs font-medium text-slate-400 uppercase tracking-wide mb-2">Verified locations ({mapped.length})</p>

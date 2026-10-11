@@ -10,6 +10,7 @@ export default function MapPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
   const [opps, setOpps] = useState(null);
+  const [classes, setClasses] = useState([]);
   const [hosts, setHosts] = useState([]);
   const [profile, setProfile] = useState(null);
   const [selectedId, setSelectedId] = useState(null);
@@ -33,12 +34,14 @@ export default function MapPage() {
     (async () => {
       setLoading(true);
       try {
-        const [hostsResp, profileResp] = await Promise.all([
+        const [hostsResp, profileResp, classesResp] = await Promise.all([
           base44.entities.Host.filter({}, { limit: 200 }),
           base44.entities.Profile.filter({}, { limit: 1 }),
+          base44.entities.ClassSession.filter({}, { limit: 200 }),
         ]);
         setHosts(hostsResp.items || []);
         setProfile((profileResp.items || [])[0] || { interests: [] });
+        setClasses(classesResp.items || []);
 
         const query = {};
         if (filters.kind) query.kind = filters.kind;
@@ -70,15 +73,15 @@ export default function MapPage() {
     <div className="space-y-5">
       <div>
         <h1 className="text-2xl font-semibold text-slate-900">Map</h1>
-        <p className="text-sm text-slate-500 mt-1">Verified physical locations only.</p>
+        <p className="text-sm text-slate-500 mt-1">Events, deadlines, and class locations on campus.</p>
       </div>
       <FilterBar filters={filters} onChange={updateFilters} hosts={hosts} interests={profile?.interests || []} />
       {loading ? (
         <div className="flex justify-center py-20"><Loader2 className="w-6 h-6 text-slate-400 animate-spin" /></div>
-      ) : !opps || opps.length === 0 ? (
-        <p className="text-sm text-slate-400 py-12 text-center">No opportunities to map. Import an announcement to get started.</p>
+      ) : (!opps || opps.length === 0) && classes.length === 0 ? (
+        <p className="text-sm text-slate-400 py-12 text-center">Nothing to map yet. Import an announcement or upload your class schedule.</p>
       ) : (
-        <MapView opportunities={opps} selectedId={selectedId} onSelect={(id) => navigate(`/opportunities/${id}`)} />
+        <MapView opportunities={opps} classes={classes} selectedId={selectedId} onSelect={(id) => navigate(`/opportunities/${id}`)} />
       )}
     </div>
   );
