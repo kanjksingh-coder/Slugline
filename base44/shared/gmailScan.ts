@@ -4,7 +4,7 @@
 // id, decodes bodies, runs extraction, and persists opportunities under the
 // caller's ownership. Never modifies emails.
 import { GMAIL_CONNECTOR_ID } from "./gmail.ts";
-import { runLLMExtraction, persistCandidate } from "./extraction.ts";
+import { processMessageWithAgents } from "./anthropicPipeline.ts";
 
 const GMAIL_READONLY_SCOPE = "https://www.googleapis.com/auth/gmail.readonly";
 const GMAIL_API = "https://gmail.googleapis.com/gmail/v1";
@@ -147,20 +147,16 @@ export async function scanGmail(base44, { days, from } = {}) {
         published_at: publishedAt, source_timezone: null,
       });
 
-      const extraction = await runLLMExtraction(base44, body, sourceLabel, publishedAt, null);
-      if (extraction.error) { failures++; continue; }
-      if (!extraction.candidates || extraction.candidates.length === 0) { ignored++; continue; }
-
-      for (const candidate of extraction.candidates.slice(0, 8)) {
-        const opp = await persistCandidate(base44, candidate, {
-          sourceLabel, sourceUrl: null, publishedAt, sourceTimezone: null, campusId,
-          sourceMessageId: sourceMsg.id, gmailMessageId: msgId, mailbox,
-        }, hostByName);
-        if (opp) {
-          opportunitiesFound++;
-          createdOpps.push({ id: opp.id, title: opp.title, kind: opp.kind, host_names: opp.host_names, review_status: opp.review_status });
-        }
-      }
+      const pipeline = await processMessageWithAgents(base44, {
+        text: body, sourceType: "gmail", sourceLabel, sourceUrl: null,
+        publishedAt, sourceTimezone: null, campusId,
+        sourceMessageId: sourceMsg.id, gmailMessageId: msgId, mailbox,
+        hostByName,
+      });
+      if (!pipeline.ok) { failures++; continue; }
+      if (pipeline.created === 0) { ignored++; continue; }
+      opportunitiesFound += pipeline.opportunities.length;
+      for (const o of pipeline.opportunities) createdOpps.push(o);
     } catch (e) {
       failures++; // a failed message is not marked processed — it can be retried next scan
     }

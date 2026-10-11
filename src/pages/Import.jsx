@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
-import { runExtraction } from "@/lib/extraction";
 import { FIXTURES, seedFixture } from "@/lib/fixtures";
 import { Loader2, FileText, Shield, AlertTriangle, CheckCircle2, FlaskConical, ArrowLeft } from "lucide-react";
 
@@ -29,7 +28,7 @@ export default function Import() {
     try {
       const profileResp = await base44.entities.Profile.filter({}, { limit: 1 });
       const campusId = (profileResp.items || [])[0]?.campus_id || "ucsc";
-      const res = await runExtraction({
+      const res = await base44.functions.invoke("processMessage", {
         text,
         source_label: sourceLabel,
         source_url: sourceUrl || null,
@@ -37,8 +36,8 @@ export default function Import() {
         source_timezone: sourceTimezone,
         campusId,
       });
-      setResult(res);
-      if (res.ok) {
+      setResult(res.data);
+      if (res.data?.ok) {
         setText("");
         setSourceLabel("");
         setSourceUrl("");
@@ -47,7 +46,7 @@ export default function Import() {
       }
     } catch (e) {
       console.error(e);
-      setError(e.message || "Extraction failed. The AI provider may be unavailable.");
+      setError(e?.message || "Extraction failed. The AI provider may be unavailable.");
     } finally {
       setLoading(false);
     }

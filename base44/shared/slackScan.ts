@@ -3,7 +3,7 @@
 // reads recent messages, dedups by message ts, runs extraction, and persists
 // opportunities under the caller's ownership. Never posts or modifies anything.
 import { SLACK_CONNECTOR_ID } from "./slack.ts";
-import { runLLMExtraction, persistCandidate } from "./extraction.ts";
+import { processMessageWithAgents } from "./anthropicPipeline.ts";
 
 const SLACK_API = "https://slack.com/api";
 const MAX_CHANNELS = 30;
@@ -119,20 +119,16 @@ export async function scanSlack(base44, { days } = {}) {
         published_at: publishedAt, source_timezone: null,
       });
 
-      const extraction = await runLLMExtraction(base44, cand.text, sourceLabel, publishedAt, null);
-      if (extraction.error) { failures++; continue; }
-      if (!extraction.candidates || extraction.candidates.length === 0) { ignored++; continue; }
-
-      for (const candidate of extraction.candidates.slice(0, 8)) {
-        const opp = await persistCandidate(base44, candidate, {
-          sourceLabel, sourceUrl: null, publishedAt, sourceTimezone: null, campusId,
-          sourceMessageId: sourceMsg.id, slackChannelId: cand.channel.id, slackMessageTs: cand.ts,
-        }, hostByName);
-        if (opp) {
-          opportunitiesFound++;
-          createdOpps.push({ id: opp.id, title: opp.title, kind: opp.kind, host_names: opp.host_names, review_status: opp.review_status });
-        }
-      }
+      const pipeline = await processMessageWithAgents(base44, {
+        text: cand.text, sourceType: "slack", sourceLabel, sourceUrl: null,
+        publishedAt, sourceTimezone: null, campusId,
+        sourceMessageId: sourceMsg.id, slackChannelId: cand.channel.id, slackMessageTs: cand.ts,
+        hostByName,
+      });
+      if (!pipeline.ok) { failures++; continue; }
+      if (pipeline.created === 0) { ignored++; continue; }
+      opportunitiesFound += pipeline.opportunities.length;
+      for (const o of pipeline.opportunities) createdOpps.push(o);
     } catch (e) {
       failures++;
     }
