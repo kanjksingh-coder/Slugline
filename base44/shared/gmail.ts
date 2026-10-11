@@ -4,7 +4,7 @@
 // and the connection-record state machine in one place so the HTTP
 // handlers stay thin and UI code never touches provider tokens.
 
-export const GMAIL_CONNECTOR_ID = "PENDING_REGISTRATION";
+export const GMAIL_CONNECTOR_ID = "6acaf336d2abac34d316bb5c";
 const GMAIL_READONLY_SCOPE = "https://www.googleapis.com/auth/gmail.readonly";
 const GMAIL_PROFILE_URL = "https://gmail.googleapis.com/gmail/v1/users/me/profile";
 const GOOGLE_TOKENINFO_URL = "https://oauth2.googleapis.com/tokeninfo";
