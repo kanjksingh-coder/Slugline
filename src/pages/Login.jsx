@@ -42,6 +42,7 @@ export default function Login() {
       title="Welcome to SlugLine!"
       subtitle="Log in to your account"
       bgClassName="bg-yellow-50"
+      cardClassName="bg-yellow-100"
       hideIcon
       footer={
         <>
