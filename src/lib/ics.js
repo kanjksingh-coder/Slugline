@@ -30,7 +30,7 @@ function nextDay(dateStr) {
 // entry: { kind, precision, starts_at, ends_at, local_date, timezone, raw_text }
 // opportunity: { title, summary }
 export function buildIcs(entry, opportunity) {
-  const uid = `campus-signal-${opportunity.id}-${entry.id}@campus-signal`;
+  const uid = `slugline-${opportunity.id}-${entry.id}@slugline`;
   const dtstamp = toIcsDateUTC(new Date().toISOString());
   const isDeadline = entry.kind === "registration_deadline" || entry.kind === "application_deadline";
   const isDateOnly = entry.precision === "date_only" || (entry.local_date && !entry.starts_at);

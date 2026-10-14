@@ -13,7 +13,7 @@ export default function PrivacyPolicy() {
           className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors mb-8"
         >
           <ArrowLeft className="w-4 h-4" />
-          Back to Campus Signal
+          Back to SlugLine
         </Link>
 
         <h1 className="font-heading text-4xl font-bold tracking-tight mb-2">
@@ -26,7 +26,7 @@ export default function PrivacyPolicy() {
         <div className="prose prose-slate dark:prose-invert max-w-none space-y-8 text-[15px] leading-relaxed">
           <section>
             <p className="text-muted-foreground">
-              Campus Signal ("we", "us", or "our") operates the web application
+              SlugLine ("we", "us", or "our") operates the web application
               available at{" "}
               <a
                 href="https://slugline.base44.app"
@@ -34,7 +34,7 @@ export default function PrivacyPolicy() {
               >
                 slugline.base44.app
               </a>{" "}
-              (the "Service"). We built Campus Signal to help students discover,
+              (the "Service"). We built SlugLine to help students discover,
               track, and manage campus opportunities, deadlines, and events in
               one organized feed. This policy explains what information we
               collect, how we use it, and the choices you have.
@@ -122,7 +122,7 @@ export default function PrivacyPolicy() {
               3. AI-Assisted Processing
             </h2>
             <p className="text-muted-foreground">
-              Campus Signal uses AI models to interpret imported announcements and
+              SlugLine uses AI models to interpret imported announcements and
               extract structured data such as event titles, dates, locations, and
               hosts. The AI only processes content you bring into the Service
               (pasted text, uploaded files, or messages from connected sources).
@@ -223,7 +223,7 @@ export default function PrivacyPolicy() {
               8. Children's Privacy
             </h2>
             <p className="text-muted-foreground">
-              Campus Signal is intended for use by college and university
+              SlugLine is intended for use by college and university
               students. We do not knowingly collect information from children
               under 13. If you believe we have collected information from a child,
               please contact us so we can delete it.
@@ -267,7 +267,7 @@ export default function PrivacyPolicy() {
 
         <div className="mt-16 pt-8 border-t border-border text-sm text-muted-foreground">
           <p>
-            Campus Signal ·{" "}
+            SlugLine ·{" "}
             <a
               href="https://slugline.base44.app"
               className="underline underline-offset-2 hover:text-foreground"
