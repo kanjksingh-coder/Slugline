@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useCallback } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams, Link } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import FilterBar from "@/components/FilterBar";
 import FeedCard from "@/components/FeedCard";
@@ -152,6 +152,12 @@ export default function Home() {
           ))}
         </div>
       )}
+
+      <footer className="pt-8 mt-4 border-t border-slate-200 dark:border-slate-800 text-center">
+        <Link to="/privacy-policy" className="text-xs text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 transition-colors">
+          Privacy Policy
+        </Link>
+      </footer>
     </div>
   );
 }
