@@ -86,8 +86,8 @@ export default function PrivacyPolicy() {
             </ul>
             <p className="text-muted-foreground mt-3">
               We never see or store your third-party passwords. Connections use
-              OAuth, so you can revoke access at any time from within Campus
-              Signal or directly from the third party's account settings.
+              OAuth, so you can revoke access at any time from within SlugLine
+              or directly from the third party's account settings.
             </p>
             <h3 className="font-semibold mt-5 mb-2">Information collected automatically</h3>
             <ul className="list-disc pl-6 space-y-1.5 text-muted-foreground">
