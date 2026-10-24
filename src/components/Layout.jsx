@@ -17,7 +17,7 @@ const NAV = [
   { to: "/profile", label: "Profile", icon: User },
 ];
 
-export default function Layout() {
+export default function Layout({ children }) {
   const navigate = useNavigate();
   const [mobileOpen, setMobileOpen] = React.useState(false);
 
@@ -116,7 +116,7 @@ export default function Layout() {
           <ThemeToggle />
         </div>
         <div className="max-w-5xl mx-auto px-4 sm:px-6 py-6">
-          <Outlet />
+          {children || <Outlet />}
         </div>
       </main>
     </div>
